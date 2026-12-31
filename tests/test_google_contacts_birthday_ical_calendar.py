@@ -56,6 +56,21 @@ def test_convert_csv_to_ical(example_csv_file, example_ical_file):
     assert actual_ical_calendar.decode("utf-8") == example_ical_file
 
 
+def test_yearless_leap_day_and_invalid_dates():
+    rows = [
+        "First Name,Last Name,Birthday\n",
+        "Leap,Day,--02-29\n",
+        "Invalid,Day,--02-30\n",
+        "Regular,Day,1987-09-07\n",
+        "Another,Leap, --02-29\n",
+    ]
+    calendar = convert_csv_to_ical(rows).decode("utf-8")
+    assert calendar.count("DTSTART;VALUE=DATE:20000229") == 2
+    assert calendar.count("DTEND;VALUE=DATE:20000301") == 2
+    assert calendar.count("DTSTART;VALUE=DATE:19870907") == 1
+    assert "Invalid Day" not in calendar
+
+
 def test_cli_no_parameter(cli_runner):
     actual = cli_runner.invoke(cli, [])
     assert actual.exit_code == 2

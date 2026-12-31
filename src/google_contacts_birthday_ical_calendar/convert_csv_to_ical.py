@@ -20,17 +20,16 @@ def convert_csv_to_ical(csv_file):
             name = "{} {}".format(row["First Name"], row["Last Name"]).strip()
             summary = f"{name} hat Geburtstag"
 
-            try:
-                birthday = datetime.strptime(row["Birthday"], "%Y-%m-%d")
-            except ValueError:
-                pass
+            value = row["Birthday"].strip()
+            if value.startswith("--"):
+                # Keep the existing placeholder year except for leap day.
+                year = "2000" if value == "--02-29" else "1900"
+                value = year + value[1:]
 
             try:
-                birthday = datetime.strptime(
-                    "{};{}".format(row["Birthday"], "1900"), " --%m-%d;%Y"
-                )
+                birthday = datetime.strptime(value, "%Y-%m-%d")
             except ValueError:
-                pass
+                continue
 
             logger.debug(
                 "Name: {n} - Date: {b}",
